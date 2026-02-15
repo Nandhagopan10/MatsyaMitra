@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
-import '../../widgets/custom_icon_widget.dart';
 import '../../widgets/sync_status_badge_widget.dart';
 import './widgets/best_zone_card_widget.dart';
 import './widgets/bite_window_timeline_widget.dart';
@@ -217,17 +216,45 @@ class _DashboardInitialPageState extends State<DashboardInitialPage> {
         foregroundColor: colorScheme.onPrimary,
         elevation: 2.0,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.storage_outlined),
-            onPressed: () {
-              Navigator.pushNamed(context, '/offline-data-manager');
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            onSelected: (value) {
+              switch (value) {
+                case 'profile':
+                  Navigator.pushNamed(context, AppRoutes.profile);
+                  break;
+                case 'community':
+                  Navigator.pushNamed(context, AppRoutes.communityInsights);
+                  break;
+                case 'settings':
+                  Navigator.pushNamed(context, AppRoutes.settings);
+                  break;
+                case 'offline':
+                  Navigator.pushNamed(context, AppRoutes.offlineDataManager);
+                  break;
+                case 'language':
+                  _toggleLanguage();
+                  break;
+                case 'refresh':
+                  _refreshData();
+                  break;
+              }
             },
-            tooltip: 'Offline Data Manager',
-          ),
-          IconButton(
-            icon: const Icon(Icons.language),
-            onPressed: _toggleLanguage,
-            tooltip: _isMalayalam ? 'Switch to English' : 'മലയാളം',
+            itemBuilder: (context) => [
+              const PopupMenuItem(value: 'profile', child: Text('Profile')),
+              const PopupMenuItem(value: 'settings', child: Text('Settings')),
+              const PopupMenuItem(value: 'community', child: Text('Community')),
+              const PopupMenuItem(
+                value: 'offline',
+                child: Text('Offline Data Manager'),
+              ),
+              PopupMenuItem(
+                value: 'language',
+                child: Text(_isMalayalam ? 'Switch to English' : 'മലയാളം'),
+              ),
+              const PopupMenuDivider(),
+              const PopupMenuItem(value: 'refresh', child: Text('Refresh')),
+            ],
           ),
         ],
       ),

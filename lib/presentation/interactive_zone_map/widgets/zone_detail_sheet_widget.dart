@@ -3,14 +3,79 @@ import 'package:sizer/sizer.dart';
 
 import '../../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
+import '../../../../services/weather_service.dart';
+import '../../../../services/tide_service.dart';
 
 /// Zone Detail Bottom Sheet Widget
 /// Displays detailed information about selected fishing zone
 /// Optimized for outdoor visibility with high contrast colors
-class ZoneDetailSheetWidget extends StatelessWidget {
+class ZoneDetailSheetWidget extends StatefulWidget {
   final Map<String, dynamic> zone;
 
   const ZoneDetailSheetWidget({super.key, required this.zone});
+
+  @override
+  State<ZoneDetailSheetWidget> createState() => _ZoneDetailSheetWidgetState();
+}
+
+class _ZoneDetailSheetWidgetState extends State<ZoneDetailSheetWidget> {
+  String _seaTemp = '';
+  String _weather = '';
+  String _tide = '';
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchLiveData();
+  }
+
+  Future<void> _fetchLiveData() async {
+    // compute center lat/lng from coordinates
+    try {
+      final coords = widget.zone['coordinates'] as List<dynamic>?;
+      double lat = 0, lng = 0;
+      if (coords != null && coords.isNotEmpty) {
+        for (var c in coords) {
+          lat += (c as dynamic).latitude as double;
+          lng += (c as dynamic).longitude as double;
+        }
+        lat = lat / coords.length;
+        lng = lng / coords.length;
+      } else {
+        lat = 8.38;
+        lng = 76.98;
+      }
+
+      final weatherSvc = WeatherService();
+      final tideSvc = TideService();
+
+      final weather = await weatherSvc.fetchCurrentWeather(lat, lng);
+      final tide = await tideSvc.fetchTideSummary(lat, lng);
+
+      if (mounted) {
+        setState(() {
+          _seaTemp = weather?['temp'] != null
+              ? '${weather!['temp']} °C'
+              : (widget.zone['seaTemp'] as String? ?? 'N/A');
+          _weather =
+              weather?['description'] ??
+              (widget.zone['weather'] as String? ?? 'N/A');
+          _tide = tide ?? (widget.zone['tideLevel'] as String? ?? 'N/A');
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _seaTemp = widget.zone['seaTemp'] as String? ?? 'N/A';
+          _weather = widget.zone['weather'] as String? ?? 'N/A';
+          _tide = widget.zone['tideLevel'] as String? ?? 'N/A';
+          _loading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +114,7 @@ class ZoneDetailSheetWidget extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      zone["name"] as String,
+                      widget.zone["name"] as String,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -61,17 +126,19 @@ class ZoneDetailSheetWidget extends StatelessWidget {
                       vertical: 1.h,
                     ),
                     decoration: BoxDecoration(
-                      color: (zone["color"] as Color).withValues(alpha: 0.2),
+                      color: (widget.zone["color"] as Color).withValues(
+                        alpha: 0.2,
+                      ),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: zone["color"] as Color,
+                        color: widget.zone["color"] as Color,
                         width: 2,
                       ),
                     ),
                     child: Text(
-                      zone["availability"] as String,
+                      widget.zone["availability"] as String,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: zone["color"] as Color,
+                        color: widget.zone["color"] as Color,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -96,35 +163,35 @@ class ZoneDetailSheetWidget extends StatelessWidget {
                 theme,
                 'water_drop',
                 'Sea Temperature',
-                zone["seaTemp"] as String,
+                _loading ? 'Loading...' : _seaTemp,
               ),
               SizedBox(height: 1.h),
               _buildConditionRow(
                 theme,
                 'cloud',
                 'Weather',
-                zone["weather"] as String,
+                _loading ? 'Loading...' : _weather,
               ),
               SizedBox(height: 1.h),
               _buildConditionRow(
                 theme,
                 'waves',
                 'Tide Level',
-                zone["tideLevel"] as String,
+                _loading ? 'Loading...' : _tide,
               ),
               SizedBox(height: 1.h),
               _buildConditionRow(
                 theme,
                 'nightlight',
                 'Moon Phase',
-                zone["moonPhase"] as String,
+                widget.zone["moonPhase"] as String,
               ),
               SizedBox(height: 1.h),
               _buildConditionRow(
                 theme,
                 'straighten',
                 'Depth Range',
-                zone["depth"] as String,
+                widget.zone["depth"] as String,
               ),
               SizedBox(height: 3.h),
 
@@ -157,7 +224,7 @@ class ZoneDetailSheetWidget extends StatelessWidget {
                     ),
                     SizedBox(height: 1.h),
                     Text(
-                      zone["bestTime"] as String,
+                      widget.zone["bestTime"] as String,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
@@ -210,7 +277,7 @@ class ZoneDetailSheetWidget extends StatelessWidget {
 
   /// Build probability indicator with visual bar
   Widget _buildProbabilityIndicator(ThemeData theme) {
-    final probability = zone["probability"] as int;
+    final probability = widget.zone["probability"] as int;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,7 +294,7 @@ class ZoneDetailSheetWidget extends StatelessWidget {
             Text(
               '$probability%',
               style: theme.textTheme.titleLarge?.copyWith(
-                color: zone["color"] as Color,
+                color: widget.zone["color"] as Color,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -242,7 +309,9 @@ class ZoneDetailSheetWidget extends StatelessWidget {
             backgroundColor: theme.colorScheme.onSurfaceVariant.withValues(
               alpha: 0.2,
             ),
-            valueColor: AlwaysStoppedAnimation<Color>(zone["color"] as Color),
+            valueColor: AlwaysStoppedAnimation<Color>(
+              widget.zone["color"] as Color,
+            ),
           ),
         ),
       ],
