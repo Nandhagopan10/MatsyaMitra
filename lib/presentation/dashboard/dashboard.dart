@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+
+import '../../routes/app_routes.dart';
+import '../../widgets/custom_bottom_bar.dart';
+import './dashboard_initial_page.dart';
+
+class Dashboard extends StatefulWidget {
+  const Dashboard({super.key});
+
+  @override
+  DashboardState createState() => DashboardState();
+}
+
+class DashboardState extends State<Dashboard> {
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  int currentIndex = 0;
+
+  final List<String> routes = [
+    '/dashboard',
+    '/interactive-zone-map',
+    '/catch-log-and-analytics',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Navigator(
+        key: navigatorKey,
+        initialRoute: '/dashboard',
+        onGenerateRoute: (settings) {
+          switch (settings.name) {
+            case '/dashboard':
+            case '/':
+              return MaterialPageRoute(
+                builder: (context) => const DashboardInitialPage(),
+                settings: settings,
+              );
+            default:
+              if (AppRoutes.routes.containsKey(settings.name)) {
+                return MaterialPageRoute(
+                  builder: AppRoutes.routes[settings.name]!,
+                  settings: settings,
+                );
+              }
+              return null;
+          }
+        },
+      ),
+      bottomNavigationBar: CustomBottomBar(
+        currentIndex: currentIndex,
+        onTap: (index) {
+          if (!AppRoutes.routes.containsKey(routes[index])) {
+            return;
+          }
+          if (currentIndex != index) {
+            setState(() => currentIndex = index);
+            navigatorKey.currentState?.pushReplacementNamed(routes[index]);
+          }
+        },
+      ),
+    );
+  }
+}
