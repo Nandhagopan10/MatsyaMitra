@@ -21,7 +21,9 @@ dependencies:
   cached_network_image: ^3.3.1
   connectivity_plus: ^6.1.4
   dio: ^5.4.0
-  supabase_flutter: ^1.4.0
+  supabase_flutter: ^2.3.0
+  uuid: ^4.3.3
+  path: ^1.9.0
   flutter_dotenv: ^5.1.0
   fluttertoast: ^8.2.4
   fl_chart: ^0.65.0
@@ -44,6 +46,7 @@ flutter:
   assets:
     - assets/
     - assets/images/
+    - env.json
   # CRITICAL ASSET MANAGEMENT RULES:
   # - DO NOT ADD NEW ASSET DIRECTORIES (assets/svg/, assets/icons/, etc.)
   # - ONLY USE EXISTING AND ITEMS AVAILABLE IN THE DIRECTORIES LISTED ABOVE (assets/, assets/images/)

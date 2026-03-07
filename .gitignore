@@ -46,3 +46,26 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 android/app/.cxx
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+env.json
+
+# Deployment scripts with credentials
+deploy_database.py
+setup_storage.py
+
+# Python / ML
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+supabase/functions/.cache/

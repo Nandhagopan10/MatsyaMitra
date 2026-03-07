@@ -1,0 +1,17 @@
+# Render deployment configuration for Fish Availability Prediction API
+
+services:
+  - type: web
+    name: fish-prediction-api
+    env: docker
+    dockerfilePath: ./ml_service/Dockerfile
+    dockerContext: ./ml_service
+    region: oregon
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: PYTHON_VERSION
+        value: 3.11
+    autoDeploy: true

@@ -1,0 +1,4 @@
+# Dependencies for MatsyaMitra utility scripts
+psycopg2-binary>=2.9.9  # For database deployment
+requests>=2.31.0        # For testing and storage setup
+python-dotenv>=1.0.0    # For environment variable management

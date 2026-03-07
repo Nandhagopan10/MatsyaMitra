@@ -1,0 +1,46 @@
+{
+  "model_type": "RandomForestClassifier",
+  "n_estimators": 100,
+  "max_depth": 10,
+  "features": [
+    "sst",
+    "wind_speed",
+    "pressure",
+    "tide",
+    "moon_phase"
+  ],
+  "classes": [
+    "High",
+    "Low",
+    "Medium"
+  ],
+  "metrics": {
+    "train_accuracy": 0.92925,
+    "test_accuracy": 0.8885,
+    "cv_mean": 0.8848749999999999,
+    "cv_std": 0.006267475568360831,
+    "feature_importance": [
+      {
+        "feature": "sst",
+        "importance": 0.30886614488850894
+      },
+      {
+        "feature": "wind_speed",
+        "importance": 0.23711193198105732
+      },
+      {
+        "feature": "moon_phase_encoded",
+        "importance": 0.20565425862905273
+      },
+      {
+        "feature": "tide",
+        "importance": 0.16745095885765193
+      },
+      {
+        "feature": "pressure",
+        "importance": 0.08091670564372906
+      }
+    ]
+  },
+  "trained_at": "2026-02-23T23:11:34.197045"
+}
